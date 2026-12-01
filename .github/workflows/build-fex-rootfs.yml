@@ -2,7 +2,13 @@ name: Build FEX RootFS
 
 on:
   workflow_dispatch:
-    #pull_request:
+    inputs:
+      rootfs_repo:
+        description: RootFS repository to build from
+        default: https://github.com/MitchellAugustin/RootFS.git
+      rootfs_ref:
+        description: RootFS branch
+        default: steam-snap-enablement
 
 jobs:
   build-fex-rootfs:
@@ -12,10 +18,9 @@ jobs:
       - name: Build RootFS image
         shell: bash
         env:
-          ROOTFS_DIR: ${{ github.workspace }}/RootFS
+          ROOTFS_DIR: "${{ github.workspace }}/RootFS"
         run: |
           set -euo pipefail
-
           uname -r
           echo "Steam snap rootfs build"
           pwd
@@ -28,8 +33,8 @@ jobs:
           if compgen -G "/boot/vmlinuz*" > /dev/null; then
             sudo chmod +r /boot/vmlinuz*
           fi
-
-          git clone https://github.com/MitchellAugustin/RootFS.git -b steam-snap-enablement "$ROOTFS_DIR"
+          
+          git clone "${{ inputs.rootfs_repo }}" -b "${{ inputs.rootfs_ref }}" "$ROOTFS_DIR"
           mkdir -p "$ROOTFS_DIR/cache_dir" "$ROOTFS_DIR/rootfs_dir"
           cd "$ROOTFS_DIR"
 
@@ -68,6 +73,21 @@ jobs:
           tree -a -L 3 "$HOME"
 
           ln -sfn "$ROOTFS_DIR/rootfs_dir" "$HOME/RootFS"
+
+      - name: Check Raspberry Pi GPU drivers are present
+        run: |
+          command -v unsquashfs || sudo apt-get install -y squashfs-tools
+          unsquashfs -l "${{ github.workspace }}/RootFS/rootfs_dir/Ubuntu_24_04.sqsh" > sqsh-listing.txt
+          missing=0
+          for f in usr/lib/x86_64-linux-gnu/dri/v3d_dri.so usr/lib/x86_64-linux-gnu/dri/vc4_dri.so \
+                   usr/lib/x86_64-linux-gnu/dri/panfrost_dri.so usr/lib/x86_64-linux-gnu/dri/panthor_dri.so \
+                   usr/lib/i386-linux-gnu/dri/v3d_dri.so usr/lib/i386-linux-gnu/dri/vc4_dri.so \
+                   usr/lib/i386-linux-gnu/dri/panfrost_dri.so usr/lib/i386-linux-gnu/dri/panthor_dri.so \
+                   usr/lib/x86_64-linux-gnu/libvulkan_broadcom.so usr/lib/i386-linux-gnu/libvulkan_broadcom.so \
+                   usr/share/vulkan/icd.d/broadcom_icd.json; do
+            grep -q "/$f\$" sqsh-listing.txt || { echo "::error::missing $f"; missing=1; }
+          done
+          exit $missing
 
       - name: Upload RootFS artifact
         uses: actions/upload-artifact@v4
