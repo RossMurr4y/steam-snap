@@ -5,7 +5,7 @@ on:
     inputs:
       rootfs_repo:
         description: RootFS repository to build from
-        default: https://github.com/MitchellAugustin/RootFS.git
+        default: https://github.com/rossmurr4y/RootFS.git
       rootfs_ref:
         description: RootFS branch
         default: steam-snap-enablement
