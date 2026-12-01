@@ -8,7 +8,7 @@ on:
         default: https://github.com/rossmurr4y/RootFS.git
       rootfs_ref:
         description: RootFS branch
-        default: steam-snap-enablement
+        default: fix/rootfs-pi-drivers
 
 jobs:
   build-fex-rootfs:
