@@ -1,16 +1,21 @@
 name: Build FEX RootFS
 
 on:
+  push:
   workflow_dispatch:
     inputs:
       rootfs_repo:
         description: RootFS repository to build from
         type: string
-        default: https://github.com/MitchellAugustin/RootFS.git
+        default: https://github.com/rossmurr4y/RootFS.git
       rootfs_ref:
         description: RootFS branch
         type: string
-        default: steam-snap-enablement
+        default: fix/pin-fix-mesa
+
+env:
+  ROOTFS_REPO: ${{ inputs.rootfs_repo || 'https://github.com/rossmurr4y/RootFS.git' }}
+  ROOTFS_REF: ${{ inputs.rootfs_ref || 'fix/pin-fix-mesa' }}
 
 jobs:
   build-fex-rootfs:
@@ -21,8 +26,8 @@ jobs:
         shell: bash
         env:
           ROOTFS_DIR: "${{ github.workspace }}/RootFS"
-          ROOTFS_REPO: ${{ inputs.rootfs_repo }}
-          ROOTFS_REF: ${{ inputs.rootfs_ref }}
+          ROOTFS_REPO: ${{ env.ROOTFS_REPO }}
+          ROOTFS_REF: ${{ env.ROOTFS_REF }}
         run: |
           set -euo pipefail
           
