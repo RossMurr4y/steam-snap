@@ -15,7 +15,7 @@ on:
 
 env:
   ROOTFS_REPO: ${{ inputs.rootfs_repo || 'https://github.com/rossmurr4y/RootFS.git' }}
-  ROOTFS_REF: ${{ inputs.rootfs_ref || 'fix/pin-fix-mesa' }}
+  ROOTFS_REF: ${{ inputs.rootfs_ref || 'fix/pin-fex-mesa' }}
 
 jobs:
   build-fex-rootfs:
