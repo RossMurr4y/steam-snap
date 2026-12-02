@@ -5,10 +5,12 @@ on:
     inputs:
       rootfs_repo:
         description: RootFS repository to build from
-        default: https://github.com/rossmurr4y/RootFS.git
+        type: string
+        default: https://github.com/MitchellAugustin/RootFS.git
       rootfs_ref:
         description: RootFS branch
-        default: fix/rootfs-pi-drivers
+        type: string
+        default: steam-snap-enablement
 
 jobs:
   build-fex-rootfs:
@@ -19,8 +21,11 @@ jobs:
         shell: bash
         env:
           ROOTFS_DIR: "${{ github.workspace }}/RootFS"
+          ROOTFS_REPO: ${{ inputs.rootfs_repo }}
+          ROOTFS_REF: ${{ inputs.rootfs_ref }}
         run: |
           set -euo pipefail
+          
           uname -r
           echo "Steam snap rootfs build"
           pwd
@@ -34,7 +39,7 @@ jobs:
             sudo chmod +r /boot/vmlinuz*
           fi
           
-          git clone "${{ inputs.rootfs_repo }}" -b "${{ inputs.rootfs_ref }}" "$ROOTFS_DIR"
+          git clone --branch "$ROOTFS_REF" "$ROOTFS_REPO" "$ROOTFS_DIR"
           mkdir -p "$ROOTFS_DIR/cache_dir" "$ROOTFS_DIR/rootfs_dir"
           cd "$ROOTFS_DIR"
 
